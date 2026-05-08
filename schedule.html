@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Operation Schedule – Terra Energy</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1D2B38;--green1:#7DC242;--green2:#3A9E5F;
+  --gg:linear-gradient(135deg,#7DC242,#3A9E5F);
+  --bg:#F4F7F9;--white:#fff;--border:#DDE4EA;
+  --text:#1D2B38;--mid:#5A6E7F;--light:#8FA0AE;
+  --r:10px;--rl:14px;--pill:999px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+
+/* NAV */
+nav{background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo-mark{width:36px;height:36px;border-radius:8px;background:var(--gg);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;letter-spacing:-1px;flex-shrink:0}
+.nav-logo-text{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.3px;line-height:1.1}
+.nav-logo-sub{font-size:10px;font-weight:500;color:rgba(255,255,255,.45);letter-spacing:.5px;text-transform:uppercase}
+.nav-badge{background:rgba(125,194,66,.15);border:1px solid rgba(125,194,66,.35);color:var(--green1);font-size:11px;font-weight:700;padding:4px 10px;border-radius:var(--pill);letter-spacing:.3px}
+@media(max-width:500px){nav{padding:0 14px}.nav-logo-text{font-size:13px}.nav-badge{display:none}}
+
+/* PAGE HEADER */
+.page-header{background:var(--navy);padding:20px 24px 24px;text-align:center}
+.page-header h1{font-size:clamp(18px,4vw,24px);font-weight:800;color:#fff;letter-spacing:-.5px;margin-bottom:4px}
+.page-header p{font-size:13px;color:rgba(255,255,255,.55)}
+#liveDate{font-size:clamp(12px,3vw,14px);font-weight:600;color:var(--green1);margin-top:6px;letter-spacing:.2px}
+
+/* WRAP */
+.wrap{max-width:900px;margin:0 auto;padding:16px 12px 32px;display:flex;flex-direction:column;gap:14px}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:640px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:360px){.stats-grid{grid-template-columns:1fr 1fr}}
+.stat{background:#fff;border:1.5px solid var(--border);border-radius:var(--rl);padding:14px 12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.stat-num{font-size:28px;font-weight:800;color:var(--navy);line-height:1;margin-bottom:4px}
+.stat-num.green{background:var(--gg);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:10px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.6px;line-height:1.3}
+
+/* CARD */
+.card{background:#fff;border:1.5px solid var(--border);border-radius:var(--rl);overflow:hidden;box-shadow:0 3px 18px rgba(0,0,0,.07)}
+.ch{background:var(--navy);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ch h2{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.3px}
+.ch p{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.ch-left{display:flex;flex-direction:column}
+.ch-right{display:flex;gap:8px;flex-shrink:0}
+.btn-sm{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:5px 10px;border-radius:var(--pill);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:background .15s}
+.btn-sm:hover{background:rgba(255,255,255,.22)}
+.cb{padding:14px 16px}
+
+/* CALENDAR IFRAME */
+#schedFrame{display:block;border:none;width:100%;min-height:600px;height:600px}
+@media(max-width:600px){#schedFrame{min-height:500px;height:500px}}
+
+/* VIEW TOGGLE */
+.view-btns{display:flex;gap:6px;flex-wrap:wrap}
+.view-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.7);font-family:'Inter',sans-serif;font-size:10px;font-weight:700;padding:4px 9px;border-radius:var(--pill);cursor:pointer;letter-spacing:.4px;text-transform:uppercase;transition:all .15s}
+.view-btn.active,.view-btn:hover{background:var(--green2);border-color:var(--green2);color:#fff}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:0}
+.cl-section{padding:10px 16px 4px;font-size:10px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--border)}
+.cl-item{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
+.cl-item:last-child{border-bottom:none}
+.cl-item:hover{background:#f8fafc}
+.cl-item.done .cl-text{text-decoration:line-through;color:var(--light)}
+.cl-cb{width:20px;height:20px;border:2px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;font-size:13px}
+.cl-item.done .cl-cb{background:var(--green2);border-color:var(--green2);color:#fff}
+.cl-text{font-size:13px;font-weight:500;color:var(--text);line-height:1.4;flex:1}
+.cl-time{font-size:11px;font-weight:600;color:var(--light);flex-shrink:0}
+.cl-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:var(--pill);flex-shrink:0}
+.cl-tag.morning{background:#fff8e6;color:#b07d00}
+.cl-tag.midday{background:#e8f5e9;color:var(--green2)}
+.cl-tag.afternoon{background:#e3f0ff;color:#2a6cb5}
+.cl-tag.eod{background:#fce8f3;color:#a0356b}
+
+/* QUICK ACTIONS */
+.qa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.qa-grid{grid-template-columns:1fr 1fr}}
+.qa-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;background:#fff;border:1.5px solid var(--border);border-radius:var(--rl);cursor:pointer;text-decoration:none;transition:all .15s;text-align:center}
+.qa-btn:hover{border-color:var(--green2);box-shadow:0 4px 14px rgba(58,158,95,.12)}
+.qa-ico{font-size:22px}
+.qa-label{font-size:12px;font-weight:700;color:var(--navy);line-height:1.3}
+.qa-sub{font-size:10px;color:var(--light);font-weight:500}
+
+/* AGENT STRIP */
+.agent-strip{background:#fff;border:1.5px solid var(--border);border-radius:var(--rl);padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.av{width:46px;height:46px;border-radius:50%;background:var(--gg);color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.agent-info{flex:1}
+.agent-info h4{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.agent-role{font-size:11px;font-weight:600;color:var(--light);text-transform:uppercase;letter-spacing:.6px}
+.agent-contacts{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}
+.agent-contacts a{font-size:12px;color:var(--mid);text-decoration:none;display:flex;align-items:center;gap:4px;font-weight:500}
+.agent-contacts a:hover{color:var(--green2)}
+
+/* FOOTER */
+footer{background:var(--navy);padding:14px 16px;text-align:center;margin-top:8px}
+footer p{font-size:11px;color:rgba(255,255,255,.35)}
+footer a{color:rgba(255,255,255,.35);text-decoration:none}
+footer a:hover{color:rgba(255,255,255,.6)}
+
+/* PROGRESS BAR */
+.progress-wrap{margin-bottom:14px}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.progress-bar{height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gg);border-radius:99px;transition:width .4s ease}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo-mark">TE</div>
+    <div>
+      <div class="nav-logo-text">Terra Energy</div>
+      <div class="nav-logo-sub">Operations</div>
+    </div>
+  </div>
+  <div class="nav-badge">&#128197; Daily Schedule</div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <h1>Daily Operation Schedule</h1>
+  <div id="liveDate">Loading...</div>
+  <p>Internal team dashboard &mdash; Terra Energy Solar</p>
+</div>
+
+<div class="wrap">
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-num green" id="statAppt">—</div>
+      <div class="stat-label">Appointments Today</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statDone">0</div>
+      <div class="stat-label">Tasks Completed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num green">5</div>
+      <div class="stat-label">Follow-ups Due</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statHour">—</div>
+      <div class="stat-label">Hours Remaining</div>
+    </div>
+  </div>
+
+  <!-- AGENT STRIP -->
+  <div class="agent-strip">
+    <div class="av">CP</div>
+    <div class="agent-info">
+      <h4>Cristian Patino</h4>
+      <div class="agent-role">Terra Energy &middot; Hispanic Regional Manager</div>
+      <div class="agent-contacts">
+        <a href="tel:7862757687">&#128222; (786) 275-7687</a>
+        <a href="/cdn-cgi/l/email-protection#5e3d2c372d2a373f30787d686a652a3b2c2c3f3b303b2c3927703731">&#9993;&#65039; cristian&#64;terraenergy.io</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="card">
+    <div class="ch">
+      <div class="ch-left">
+        <h2>&#9889; Quick Actions</h2>
+      </div>
+    </div>
+    <div class="cb">
+      <div class="qa-grid">
+        <a class="qa-btn" href="index.html" target="_blank">
+          <div class="qa-ico">&#128203;</div>
+          <div class="qa-label">New Lead Form</div>
+          <div class="qa-sub">Open booking page</div>
+        </a>
+        <a class="qa-btn" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0KSRSpmJ81WluqvCs8fy9FrQNJWNny-WpcYeGTMn0wABu2bTZZKyn0pSdIzyhNB1fvLeGBYS1J?gv=true" target="_blank">
+          <div class="qa-ico">&#128197;</div>
+          <div class="qa-label">Appointment Scheduler</div>
+          <div class="qa-sub">Open in Google Calendar</div>
+        </a>
+        <a class="qa-btn" href="tel:7862757687">
+          <div class="qa-ico">&#128222;</div>
+          <div class="qa-label">Call Rep</div>
+          <div class="qa-sub">(786) 275-7687</div>
+        </a>
+        <a class="qa-btn" href="https://terraenergy.io" target="_blank">
+          <div class="qa-ico">&#127968;</div>
+          <div class="qa-label">Company Portal</div>
+          <div class="qa-sub">terraenergy.io</div>
+        </a>
+        <a class="qa-btn" href="https://terraenergy.io/privacypolicy" target="_blank">
+          <div class="qa-ico">&#128220;</div>
+          <div class="qa-label">Privacy Policy</div>
+          <div class="qa-sub">Legal documents</div>
+        </a>
+        <a class="qa-btn" href="https://terraenergy.io/terms" target="_blank">
+          <div class="qa-ico">&#128196;</div>
+          <div class="qa-label">Terms of Service</div>
+          <div class="qa-sub">Legal documents</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="card">
+    <div class="ch">
+      <div class="ch-left">
+        <h2>&#128197; Appointment Calendar</h2>
+        <p>Live scheduling view &mdash; Google Calendar</p>
+      </div>
+      <div class="ch-right">
+        <div class="view-btns">
+          <button class="view-btn active" onclick="setView('day')" id="vDay">Day</button>
+          <button class="view-btn" onclick="setView('week')" id="vWeek">Week</button>
+          <button class="view-btn" onclick="setView('agenda')" id="vAgenda">Agenda</button>
+        </div>
+      </div>
+    </div>
+    <iframe id="schedFrame" src="about:blank" frameborder="0" scrolling="yes" allow="payment; camera"></iframe>
+  </div>
+
+  <!-- DAILY CHECKLIST -->
+  <div class="card">
+    <div class="ch">
+      <div class="ch-left">
+        <h2>&#9989; Daily Operations Checklist</h2>
+        <p id="progressLabel">0 of 12 tasks complete</p>
+      </div>
+    </div>
+    <div class="cb" style="padding-bottom:6px">
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="checklist" id="checklist">
+
+      <div class="cl-section">Morning (8:00 AM – 11:00 AM)</div>
+
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Review today's confirmed appointments &amp; leads</div>
+        <span class="cl-tag morning">Morning</span>
+        <div class="cl-time">8:00 AM</div>
+      </div>
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Send reminder texts/calls to today's appointment slots</div>
+        <span class="cl-tag morning">Morning</span>
+        <div class="cl-time">8:30 AM</div>
+      </div>
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Prepare consultation materials &amp; proposals</div>
+        <span class="cl-tag morning">Morning</span>
+        <div class="cl-time">9:00 AM</div>
+      </div>
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Update CRM with yesterday's follow-up outcomes</div>
+        <span class="cl-tag morning">Morning</span>
+        <div class="cl-time">9:30 AM</div>
+      </div>
+
+      <div class="cl-section">Midday (11:00 AM – 2:00 PM)</div>
+
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Conduct solar consultation appointments</div>
+        <span class="cl-tag midday">Midday</span>
+        <div class="cl-time">11:00 AM</div>
+      </div>
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Document consultation notes &amp; homeowner details</div>
+        <span class="cl-tag midday">Midday</span>
+        <div class="cl-time">12:00 PM</div>
+      </div>
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Submit utility bill documentation for active leads</div>
+        <span class="cl-tag midday">Midday</span>
+        <div class="cl-time">1:00 PM</div>
+      </div>
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Follow up on pending proposals from last week</div>
+        <span class="cl-tag midday">Midday</span>
+        <div class="cl-time">1:30 PM</div>
+      </div>
+
+      <div class="cl-section">Afternoon (2:00 PM – 5:00 PM)</div>
+
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Afternoon appointments &amp; site assessments</div>
+        <span class="cl-tag afternoon">Afternoon</span>
+        <div class="cl-time">2:00 PM</div>
+      </div>
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Process new leads from the booking form</div>
+        <span class="cl-tag afternoon">Afternoon</span>
+        <div class="cl-time">3:30 PM</div>
+      </div>
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Schedule next-day appointments in Google Calendar</div>
+        <span class="cl-tag afternoon">Afternoon</span>
+        <div class="cl-time">4:00 PM</div>
+      </div>
+
+      <div class="cl-section">End of Day</div>
+
+      <div class="cl-item" onclick="toggleTask(this)">
+        <div class="cl-cb"></div>
+        <div class="cl-text">Submit daily activity report &amp; close-out notes</div>
+        <span class="cl-tag eod">EOD</span>
+        <div class="cl-time">5:00 PM</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<footer>
+  <p>&copy; 2025 Terra Energy &nbsp;&middot;&nbsp; Internal Operations Dashboard &nbsp;&middot;&nbsp;
+    <a href="https://terraenergy.io/privacypolicy" target="_blank">Privacy</a> &nbsp;&middot;&nbsp;
+    <a href="index.html">Customer Booking Page</a>
+  </p>
+</footer>
+
+<script>
+// Live date/time
+function updateHeader(){
+  var now = new Date();
+  var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var day = days[now.getDay()];
+  var month = months[now.getMonth()];
+  var date = now.getDate();
+  var year = now.getFullYear();
+  var h = now.getHours(), m = now.getMinutes();
+  var ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  var ms = m < 10 ? '0'+m : m;
+  document.getElementById('liveDate').textContent =
+    day+', '+month+' '+date+', '+year+' • '+h+':'+ms+' '+ampm;
+  // Hours remaining in workday (until 5 PM)
+  var end = new Date(now); end.setHours(17,0,0,0);
+  var diff = (end - now) / 3600000;
+  document.getElementById('statHour').textContent = diff > 0 ? diff.toFixed(1) : '0.0';
+}
+updateHeader();
+setInterval(updateHeader, 30000);
+
+// Calendar view
+var currentView = 'day';
+var calBase = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ0KSRSpmJ81WluqvCs8fy9FrQNJWNny-WpcYeGTMn0wABu2bTZZKyn0pSdIzyhNB1fvLeGBYS1J?gv=true';
+var calEmbed = 'https://calendar.google.com/calendar/embed?src=cristian%40terraenergy.io&ctz=America%2FNew_York&showTitle=0&showNav=1&showDate=1&showPrint=0&showTabs=1&showCalendars=0&bgcolor=%231D2B38';
+
+function setView(v){
+  currentView = v;
+  ['Day','Week','Agenda'].forEach(function(x){
+    var el = document.getElementById('v'+x);
+    el.classList.toggle('active', v === x.toLowerCase());
+  });
+  var mode = v === 'agenda' ? 'AGENDA' : v === 'week' ? 'WEEK' : 'DAY';
+  document.getElementById('schedFrame').src = calEmbed + '&mode=' + mode;
+}
+
+// Load default view on page load
+window.addEventListener('load', function(){
+  setView('day');
+  // Estimate appointments (hours in work day / avg slot = rough count shown)
+  document.getElementById('statAppt').textContent = '—';
+});
+
+// Checklist
+var totalTasks = document.querySelectorAll('.cl-item').length;
+function toggleTask(el){
+  el.classList.toggle('done');
+  el.querySelector('.cl-cb').textContent = el.classList.contains('done') ? '✓' : '';
+  updateProgress();
+}
+function updateProgress(){
+  var done = document.querySelectorAll('.cl-item.done').length;
+  var pct = Math.round(done / totalTasks * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' of ' + totalTasks + ' tasks complete';
+  document.getElementById('statDone').textContent = done;
+}
+</script>
+</body>
+</html>
